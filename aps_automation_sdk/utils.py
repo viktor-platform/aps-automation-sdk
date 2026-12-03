@@ -2,14 +2,11 @@ from typing import Annotated, Any, Literal
 
 import requests
 
-from aps_automation_sdk.core import upload_appbundle
+from aps_automation_sdk.core import (
+    APS_BASE_URL, AUTH_URL, DA_BASE_URL, FORGEAPPS_ME_URL, OSS_V2_BASE_URL,
+    get_nickname, upload_appbundle,
+)
 from aps_automation_sdk.dsl import RegisterBundleResponse
-
-APS_BASE_URL = "https://developer.api.autodesk.com"
-OSS_V2_BASE_URL = f"{APS_BASE_URL}/oss/v2"
-DA_BASE_URL = f"{APS_BASE_URL}/da/us-east/v3"
-AUTH_URL = f"{APS_BASE_URL}/authentication/v2/token"
-FORGEAPPS_ME_URL = f"{DA_BASE_URL}/forgeapps/me"
 
 SCOPES = "data:read data:write data:create bucket:create bucket:read code:all"
 
@@ -76,9 +73,8 @@ def set_nickname(token: str, nickname: str) -> str:
     Try to set the nickname.
     Returns the nickname that actually applies.
     """
-    url = f"{DA_BASE_URL}/forgeapps/me"
     r = requests.patch(
-        url,
+        FORGEAPPS_ME_URL,
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
         json={"nickname": nickname},
         timeout=30,
@@ -97,20 +93,6 @@ def set_nickname(token: str, nickname: str) -> str:
     except Exception:
         details = r.text
     raise RuntimeError(f"Could not set nickname, status {r.status_code}, details {details}")
-
-
-def get_nickname(token: str) -> str:
-    url = f"{DA_BASE_URL}/forgeapps/me"
-    r = requests.get(
-        url,
-        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        timeout=30,
-    )
-    r.raise_for_status()
-    # The API returns a JSON object with nickname and publicKey
-    # Example response: {"nickname": "viktortest", "publicKey": {...}}
-    response_data = r.json()
-    return response_data.get("nickname", response_data)
 
 
 def create_bucket(
@@ -136,19 +118,23 @@ def create_bucket(
     return r.json()
 
 
-def delete_appbundle(appbundleId: str, token: str) -> int:
+def delete_appbundle(appbundleId: str, token: str, *, missing_ok: bool = False) -> int:
+    """Delete an app bundle. Return 404 if it is absent and missing_ok is set."""
     url = f"{DA_BASE_URL}/appbundles/{appbundleId}"
     header = {"Authorization": f"Bearer {token}"}
     r = requests.delete(url=url, headers=header, timeout=30)
-    r.raise_for_status()
+    if not missing_ok or r.status_code != 404:
+        r.raise_for_status()
     return r.status_code
 
 
-def delete_activity(activityId: str, token: str) -> int:
+def delete_activity(activityId: str, token: str, *, missing_ok: bool = False) -> int:
+    """Delete an activity. Return 404 if it is absent and missing_ok is set."""
     url = f"{DA_BASE_URL}/activities/{activityId}"
     header = {"Authorization": f"Bearer {token}"}
     r = requests.delete(url=url, headers=header, timeout=30)
-    r.raise_for_status()
+    if not missing_ok or r.status_code != 404:
+        r.raise_for_status()
     return r.status_code
 
 

@@ -4,10 +4,7 @@ import requests
 import time
 from typing import Any
 
-# APS API endpoints
-APS_BASE_URL = "https://developer.api.autodesk.com"
-MD_BASE_URL = f"{APS_BASE_URL}/modelderivative/v2"
-AUTH_URL = f"{APS_BASE_URL}/authentication/v2/token"
+from .core import APS_BASE_URL, AUTH_URL, MD_BASE_URL
 
 
 def safe_base64_encode(text: str) -> str:

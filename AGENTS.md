@@ -40,7 +40,7 @@ Functional groups and key methods:
   - `put_to_signed_url(signed_url, file_path)`
   - `complete_signed_s3_upload(...)`
   - `get_signed_s3_download(...)`
-  - `dowload_from_signed_url(...)`
+  - `download_from_signed_url(...)`
   - `build_oss_urn(bucketKey, objectKey)`
 - AppBundle/activity management:
   - `register_appbundle(...)`
@@ -270,9 +270,11 @@ CLI and skill available:
 | `upload_appbundle` | [DA AppBundles POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/appbundles-POST/) | Uploads to `uploadParameters.endpointURL` returned by APS. |
 | `create_appbundle_alias` | [DA AppBundle Aliases POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/appbundles-id-aliases-POST/) | Creates alias for appbundle version. |
 | `get_signed_s3_download` | [OSS Signed S3 Download GET](https://aps.autodesk.com/en/docs/data/v2/reference/http/buckets-bucketKey-objects-objectName-signeds3download-GET/) | Gets temporary download URL for OSS object. |
-| `dowload_from_signed_url` | [OSS Signed S3 Download GET](https://aps.autodesk.com/en/docs/data/v2/reference/http/buckets-bucketKey-objects-objectName-signeds3download-GET/) | Downloads bytes from previously issued signed URL. |
+| `download_from_signed_url` | [OSS Signed S3 Download GET](https://aps.autodesk.com/en/docs/data/v2/reference/http/buckets-bucketKey-objects-objectName-signeds3download-GET/) | Downloads bytes from a signed URL. |
 | `create_activity_alias` | [DA Activity Aliases POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-aliases-POST/) | Creates alias for activity version. |
 | `create_activity` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/) | Creates DA activity definition. |
+| `create_activity_version` | [DA Activity Versions POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-versions-POST/) | Creates a version of an existing activity. |
+| `move_or_create_activity_alias` | [DA Activity Alias PATCH](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-aliases-aliasId-PATCH/) and [DA Activity Aliases POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-aliases-POST/) | Moves an alias or creates it if absent. |
 | `run_work_item` | [DA WorkItems POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/workitems-POST/) | Submits work item. |
 | `run_public_work_item` | [DA WorkItems POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/workitems-POST/) | Submits signed/public work item with signature headers/body. |
 | `get_workitem_status` | [DA WorkItems GET](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/workitems-id-GET/) | Gets current execution status/report URL. |
@@ -318,7 +320,7 @@ CLI and skill available:
 | `Activity.set_revit_command_line` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/) | Sets Revit command line template. |
 | `Activity.set_autocad_command_line` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/) | Sets AutoCAD command line template. |
 | `Activity.to_api_dict` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/) | Builds activity payload body. |
-| `Activity.deploy` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/) and [DA Activity Aliases POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-aliases-POST/) | Create activity + alias v1. |
+| `Activity.deploy` | [DA Activities POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-POST/), [DA Activity Versions POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-versions-POST/), and [DA Activity Alias PATCH](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/activities-id-aliases-aliasId-PATCH/) | Creates an activity and alias or updates them when requested. |
 | `AppBundle.register` | [DA AppBundles POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/appbundles-POST/) | Registers appbundle version. |
 | `AppBundle.upload` | [DA AppBundles POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/appbundles-POST/) | Uploads binary via APS-provided form endpoint. |
 | `AppBundle.create_alias` | [DA AppBundle Aliases POST](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/appbundles-id-aliases-POST/) | Creates appbundle alias. |
