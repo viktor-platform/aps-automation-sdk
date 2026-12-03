@@ -3,11 +3,11 @@ import urllib.parse
 import json
 from typing import Any
 
-APS_BASE_URL = "https://developer.api.autodesk.com"
+from .core import APS_BASE_URL, DA_BASE_URL as DA_V3
+
 PROJECTS_V1 = f"{APS_BASE_URL}/project/v1"
 DATA_V1 = f"{APS_BASE_URL}/data/v1"
 DATA_V2 = f"{APS_BASE_URL}/data/v2"
-DA_V3 = f"{APS_BASE_URL}/da/us-east/v3"
 
 
 def bearer(token: str) -> dict[str, str]:

@@ -4,8 +4,7 @@ from dataclasses import dataclass
 
 import requests
 
-APS_BASE_URL = "https://developer.api.autodesk.com"
-AUTH_TOKEN_URL = f"{APS_BASE_URL}/authentication/v2/token"
+from .core import APS_BASE_URL, AUTH_URL as AUTH_TOKEN_URL
 
 DEFAULT_SSA_SCOPES = "code:all data:read data:write data:create data:search"
 

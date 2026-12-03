@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 — 2026-12-03
+
+This stable release includes the SSA import, ACC versioning, and queue features
+from the two release candidates below.
+
+- Encode raw OSS keys in `download_to()` so keys with slashes and other special characters work.
+- Add `core.download_from_signed_url()` and keep the original spelling as an alias.
+- Add `missing_ok=True` to activity and app bundle deletion.
+- Add `Activity.deploy(token, update_existing=True)` to create a new activity version and update its alias.
+- Reject oversized work item requests with inline JSON before submission and show how to use an OSS input file.
+- Share APS endpoint constants and include the activity ID in creation errors.
+- Document Python 3.11 or later, the optional SSA extra, and US-East Automation API availability.
+
 ## 0.2.0rc2 — 2026-10-27
 
 This candidate includes the changes from 0.2.0rc1 and adds engine queue statistics.

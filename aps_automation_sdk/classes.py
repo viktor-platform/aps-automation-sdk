@@ -1,6 +1,7 @@
 import json
 from requests import HTTPError
 from typing import Literal, Any, Optional
+from urllib.parse import quote
 from pydantic import BaseModel, Field, PrivateAttr
 from .core import (
     get_signed_s3_upload,
@@ -8,9 +9,11 @@ from .core import (
     complete_signed_s3_upload,
     build_oss_urn,
     get_signed_s3_download,
-    dowload_from_signed_url,
+    download_from_signed_url,
     create_activity,
     create_activity_alias,
+    create_activity_version,
+    move_or_create_activity_alias,
     upload_appbundle,
     create_appbundle_alias,
     register_appbundle,
@@ -66,8 +69,8 @@ class ActivityParameter(BaseModel):
         if not self.is_output:
             raise ValueError(f"{self.name}: download_to is only valid for output parameters")
         bucketKey, objectKey = self.oss_keys()
-        signed = get_signed_s3_download(bucketKey=bucketKey, objectKey=objectKey, token=token)
-        dowload_from_signed_url(signed_url=signed["url"], output_path=output_path)
+        signed = get_signed_s3_download(bucketKey=bucketKey, objectKey=quote(objectKey, safe=""), token=token)
+        download_from_signed_url(signed_url=signed["url"], output_path=output_path)
 
     def generate_oss_urn(self) -> str:
         bucketKey, objectKey = self.oss_keys()
@@ -181,9 +184,18 @@ class Activity(BaseModel):
             activity_dict["settings"] = {"script": self.script}
         return activity_dict
 
-    def deploy(self, token: str) -> None:
-        create_activity(token=token, payload=self.to_api_dict())
-        create_activity_alias(activity_id=self.id, alias_id=self.alias, version=1, token=token)
+    def deploy(self, token: str, *, update_existing: bool = False) -> None:
+        """Deploy a new activity. With update_existing, version an existing activity."""
+        payload = self.to_api_dict()
+        try:
+            create_activity(token=token, payload=payload)
+        except HTTPError as exc:
+            if not update_existing or exc.response is None or exc.response.status_code != 409:
+                raise
+            version = create_activity_version(activity_id=self.id, payload=payload, token=token)
+            move_or_create_activity_alias(activity_id=self.id, alias_id=self.alias, version=version, token=token)
+        else:
+            create_activity_alias(activity_id=self.id, alias_id=self.alias, version=1, token=token)
 
 class AppBundle(BaseModel):
     appBundleId: str

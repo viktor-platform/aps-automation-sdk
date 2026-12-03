@@ -8,13 +8,14 @@ A Python SDK that wraps the Autodesk Platform Services (APS) [Design Automation 
 
 ## Installation
 
-Get started in seconds with pip:
-
-
+Use Python 3.11 or later. Install or upgrade the SDK with pip.
 
 ```bash
-pip install aps-automation-sdk
+python -m pip install --upgrade aps-automation-sdk
 ```
+
+The queue statistics and queue position examples require SDK 0.2.0 or later.
+To use Secure Service Accounts (SSA), install `aps-automation-sdk[ssa]`.
 
 ## Capabilities
 
@@ -27,6 +28,8 @@ Currently, the SDK supports **AutoCAD** and **Revit**.
 - **Run complex automation**: Execute workflows with multiple inputs and outputs, combining JSON configurations with CAD/BIM files
 - **Sign public activities for ACC workflows**: Use built in helpers to generate keys, upload public key, sign activity IDs, and submit signed public workitems
 - **Mint SSA based 3lo tokens**: Use SSA helpers to authenticate ACC and Design Automation flows with robot users
+
+The Autodesk Automation API runs in US-East. See the [Autodesk regional availability table](https://www.autodesk.com/trust/availability).
 
 ## Start Right Away
 
@@ -51,6 +54,26 @@ CLIENT_SECRET=your_client_secret_here
 ```
 
 You can use `.env.sample` as a reference. To get your credentials, create an Autodesk Platform Services application at: https://get-started.aps.autodesk.com/
+
+## Deploy activity updates
+
+Use `activity.deploy(token, update_existing=True)` to deploy a new activity or
+create a version of an existing activity and point the alias to that version.
+If the alias is missing, the SDK creates it. For optional cleanup, call
+`delete_activity(activity_id, token, missing_ok=True)` or
+`delete_appbundle(appbundle_id, token, missing_ok=True)`. These calls return 404
+if the resource is already absent.
+
+## Transfer work item files
+
+Pass the original OSS object key, for example `results/checks.json`, when you
+set up an output parameter for `download_to()`. The SDK encodes the key for
+the signed download request.
+
+APS applies a [payload size limit](https://aps.autodesk.com/en/docs/design-automation/v3/reference/http/servicelimits-owner-PUT/)
+to the complete work item request. When inline JSON makes the request too
+large, use an `ActivityInputParameter` with an OSS bucket and object key, then
+call `upload_file_to_oss()` with the local JSON file before you submit the work item.
 
 ## Read engine queue statistics
 
